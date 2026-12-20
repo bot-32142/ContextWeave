@@ -134,3 +134,7 @@ CLI 会依次从 `--config`、`CONTEXTWEAVE_CONFIG`、向上查找最近的 `con
 | 漫画 | `.cbz`、图片文件夹 | `cbz` | 是 |
 | EPUB | `.epub` | `epub`, `md`, `docx`, `html` | 否，但支持图片 OCR |
 | 字幕 | `.srt`, `.vtt`, `.ass`, `.ssa` | `srt`, `vtt`, `ass`, `ssa` | 否 |
+
+## 许可证
+
+ContextWeave 使用 [MIT + NO CLAUDE（MITNC-1.0）许可证](LICENSE)。该许可证排除 Anthropic 及其关联方，并要求衍生作品保留这一限制。此前发布的版本仍按其原有的 GPL-3.0-only 许可证提供。第三方组件适用各自的许可证。

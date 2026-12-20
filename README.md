@@ -141,3 +141,7 @@ A commented starting point is available at [docs/examples/contextweave-cli.yaml]
 | EPUB | `.epub` | `epub`, `md`, `docx`, `html` | No, but image OCR is supported |
 | Subtitle | `.srt`, `.vtt`, `.ass`, `.ssa` | `srt`, `vtt`, `ass`, `ssa` | No |
 | Galgame | `.rpy`, `.ks`, RPG Maker MV/MZ JSON, MTool JSON, Translator++ `.trans`, VNText JSON, ParaTranz JSON, TPP/Translator++ `.xlsx`, Wolf RPG `.xlsx` | `txt`, preserve-structure folder | No |
+
+## License
+
+ContextWeave is licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). This license excludes Anthropic and its affiliates and requires derivative works to retain the exclusion. Earlier releases remain available under their original GPL-3.0-only license. Third-party components are subject to their respective licenses.
