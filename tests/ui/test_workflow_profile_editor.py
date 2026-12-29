@@ -694,7 +694,7 @@ def test_image_reembedding_backend_is_inferred_when_profile_payload_is_built():
                 step_label="Image reembedding",
                 connection_id="conn-openai",
                 connection_label="OpenAI",
-                model="gpt-image-1",
+                model="gpt-image-2.6-sunburst",
             )
         ],
     )
@@ -704,7 +704,7 @@ def test_image_reembedding_backend_is_inferred_when_profile_payload_is_built():
             ConnectionChoice(
                 connection_id="conn-openai",
                 label="OpenAI",
-                default_model="gpt-image-1",
+                default_model="gpt-image-2.6-sunburst",
             )
         ],
         allow_name_edit=True,

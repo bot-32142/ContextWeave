@@ -22,6 +22,7 @@ APP_VERSION = _pyproject['project']['version']
 datas = [
     # Runtime version source used by the About dialog.
     (str(project_root / 'pyproject.toml'), '.'),
+    (str(project_root / 'LICENSE'), '.'),
     # UI resources
     (str(project_root / 'context_aware_translation' / 'ui' / 'resources'),
      'context_aware_translation/ui/resources'),

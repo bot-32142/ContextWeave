@@ -18,13 +18,14 @@ from tenacity import (
 
 from context_aware_translation.core.cancellation import raise_if_cancelled
 from context_aware_translation.llm.image_backend_base import BaseImageGenerator
+from context_aware_translation.model_defaults import DEFAULT_OPENAI_IMAGE_MODEL
 
 if TYPE_CHECKING:
     from context_aware_translation.config import ImageReembeddingConfig
 
 
 class OpenAIImageGenerator(BaseImageGenerator):
-    """Image generator using OpenAI's GPT Image models (gpt-image-1, etc.)."""
+    """Edit images with OpenAI's GPT Image models."""
 
     def __init__(self, config: ImageReembeddingConfig) -> None:
         """Initialize OpenAI image generator.
@@ -104,18 +105,14 @@ class OpenAIImageGenerator(BaseImageGenerator):
             image_file = io.BytesIO(image_bytes)
             image_file.name = f"image.{mime_type.split('/')[-1]}"
 
-            response = await asyncio.to_thread(
-                self.client.images.edit,
-                model=self.config.model or "gpt-image-1",
-                image=image_file,
-                prompt=prompt,
-                n=1,
-                response_format="b64_json",
-            )
+            # GPT Image returns base64 by default. Only send optional fields
+            # such as response_format when the user has configured them.
+            edit_kwargs = {key: value for key, value in self.config.kwargs.items() if value is not None}
+            edit_kwargs.update(model=self.config.model or DEFAULT_OPENAI_IMAGE_MODEL, image=image_file, prompt=prompt)
+            response = await asyncio.to_thread(lambda: self.client.images.edit(**edit_kwargs))
             if not response.data or not response.data[0].b64_json:
                 raise ValueError("No image data in OpenAI response")
 
-            # Record token usage if available (gpt-image-1 returns usage)
             usage = getattr(response, "usage", None)
             if usage is not None:
                 self._record_token_usage(self._extract_token_usage(usage))
