@@ -335,14 +335,16 @@ def test_recommended_workflow_profile_uses_luna_for_all_text_and_vision_steps() 
         WorkflowStepId.OCR,
         WorkflowStepId.MANGA_TRANSLATOR,
     }
-    assert {route_map[step_id].model for step_id in luna_steps} == {"gpt-5.6-luna"}
+    assert {route_map[step_id].model for step_id in luna_steps} == {"gpt-6-luna"}
+    assert {route_map[step_id].connection_label for step_id in luna_steps} == {"GPT-6 Luna"}
     assert route_map[WorkflowStepId.EXTRACTOR].step_config == {"max_gleaning": 1}
     assert route_map[WorkflowStepId.OCR].step_config == {"kwargs": {"reasoning_effort": "none"}}
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["kwargs"] == _openai_translation_kwargs("high")
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["max_tokens_per_llm_call"] == 4000
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["chunk_size"] == 1000
     assert route_map[WorkflowStepId.POLISH].step_config["kwargs"] == _openai_translation_kwargs("high")
-    assert route_map[WorkflowStepId.IMAGE_REEMBEDDING].model == "gpt-image-2"
+    assert route_map[WorkflowStepId.IMAGE_REEMBEDDING].model == "gpt-image-2.6-sunburst"
+    assert route_map[WorkflowStepId.IMAGE_REEMBEDDING].connection_label == "GPT-Image-2.6 Sunburst"
     assert route_map[WorkflowStepId.IMAGE_REEMBEDDING].step_config == {"backend": "openai"}
 
 
@@ -399,11 +401,11 @@ def test_recommended_workflow_profile_uses_budget_translator_rules() -> None:
     )
 
     route_map = {route.step_id: route for route in detail.routes}
-    assert route_map[WorkflowStepId.TRANSLATOR].model == "gpt-5.6-luna"
+    assert route_map[WorkflowStepId.TRANSLATOR].model == "gpt-6-luna"
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["kwargs"] == _openai_translation_kwargs("low")
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["max_tokens_per_llm_call"] == 4000
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["chunk_size"] == 1000
-    assert route_map[WorkflowStepId.POLISH].model == "gpt-5.6-luna"
+    assert route_map[WorkflowStepId.POLISH].model == "gpt-6-luna"
     assert route_map[WorkflowStepId.POLISH].step_config["kwargs"] == _openai_translation_kwargs("low")
 
 
@@ -416,11 +418,11 @@ def test_recommended_workflow_profile_uses_balanced_mode_rules() -> None:
     )
 
     route_map = {route.step_id: route for route in detail.routes}
-    assert route_map[WorkflowStepId.TRANSLATOR].model == "gpt-5.6-luna"
+    assert route_map[WorkflowStepId.TRANSLATOR].model == "gpt-6-luna"
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["kwargs"] == _openai_translation_kwargs("none")
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["max_tokens_per_llm_call"] == 4000
     assert route_map[WorkflowStepId.TRANSLATOR].step_config["chunk_size"] == 1000
-    assert route_map[WorkflowStepId.POLISH].model == "gpt-5.6-luna"
+    assert route_map[WorkflowStepId.POLISH].model == "gpt-6-luna"
     assert route_map[WorkflowStepId.POLISH].step_config["kwargs"] == _openai_translation_kwargs("medium")
 
 

@@ -101,36 +101,6 @@ def _first_nonzero(container: Any, field_paths: Sequence[tuple[str, ...]]) -> in
     return 0
 
 
-def _cache_creation_tokens(usage: Any) -> int:
-    """Read cache-creation token fields used by cache-aware provider variants."""
-    direct = _to_int(_usage_get(usage, "cache_creation_input_tokens"))
-    if direct > 0:
-        return direct
-
-    prompt_details_direct = _to_int(_usage_get(usage, "prompt_tokens_details", "cache_creation_input_tokens"))
-    if prompt_details_direct > 0:
-        return prompt_details_direct
-
-    # Providers may nest creation details under cache_creation with either a
-    # rolled-up field or split fields by TTL.
-    nested_direct = _to_int(_usage_get(usage, "cache_creation", "cache_creation_input_tokens"))
-    if nested_direct > 0:
-        return nested_direct
-
-    prompt_nested_direct = _to_int(
-        _usage_get(usage, "prompt_tokens_details", "cache_creation", "cache_creation_input_tokens")
-    )
-    if prompt_nested_direct > 0:
-        return prompt_nested_direct
-
-    return (
-        _to_int(_usage_get(usage, "cache_creation", "ephemeral_5m_input_tokens"))
-        + _to_int(_usage_get(usage, "cache_creation", "ephemeral_1h_input_tokens"))
-        + _to_int(_usage_get(usage, "prompt_tokens_details", "cache_creation", "ephemeral_5m_input_tokens"))
-        + _to_int(_usage_get(usage, "prompt_tokens_details", "cache_creation", "ephemeral_1h_input_tokens"))
-    )
-
-
 def _extract_token_usage(response: Any) -> dict[str, int] | None:
     """
     Extract token usage information from provider responses.
@@ -154,31 +124,16 @@ def _extract_token_usage(response: Any) -> dict[str, int] | None:
     prompt_tokens = _first_nonzero(usage, (("prompt_tokens",), ("input_tokens",)))
     completion_tokens = _first_nonzero(usage, (("completion_tokens",), ("output_tokens",)))
 
-    # Provider cache field variants:
-    # - DeepSeek: prompt_cache_hit_tokens / prompt_cache_miss_tokens
-    # - OpenAI/Qwen/Z.ai: prompt_tokens_details.cached_tokens
-    # - Cache-aware providers: cache_read_input_tokens / cache_creation_input_tokens
+    # DeepSeek reports hits and misses separately. OpenAI-compatible APIs
+    # include cached tokens in the input total.
     cached_input = _to_int(_usage_get(usage, "prompt_cache_hit_tokens"))
     uncached_input = _to_int(_usage_get(usage, "prompt_cache_miss_tokens"))
 
     if cached_input == 0 and uncached_input == 0:
-        cached_input = _to_int(_usage_get(usage, "prompt_tokens_details", "cached_tokens"))
-        if cached_input > 0:
-            uncached_input = max(prompt_tokens - cached_input, 0)
-
-    if cached_input == 0 and uncached_input == 0:
-        cache_read = _to_int(_usage_get(usage, "cache_read_input_tokens"))
-        cache_creation = _cache_creation_tokens(usage)
-        provider_input = _to_int(_usage_get(usage, "input_tokens"))
-        if cache_read > 0 or cache_creation > 0 or provider_input > 0:
-            cached_input = cache_read
-            uncached_input = provider_input + cache_creation
-            if prompt_tokens == 0:
-                prompt_tokens = cached_input + uncached_input
-
-    # If no cache detail is available, treat all input as uncached.
-    if cached_input == 0 and uncached_input == 0 and prompt_tokens > 0:
-        uncached_input = prompt_tokens
+        cached_input = _first_nonzero(
+            usage, (("prompt_tokens_details", "cached_tokens"), ("input_tokens_details", "cached_tokens"))
+        )
+        uncached_input = max(prompt_tokens - cached_input, 0)
 
     # Reasoning token field variants.
     reasoning_tokens = _first_nonzero(

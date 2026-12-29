@@ -47,6 +47,7 @@ from context_aware_translation.application.contracts.app_setup import (
 )
 from context_aware_translation.application.contracts.common import CapabilityCode, ProviderKind, UserMessageSeverity
 from context_aware_translation.application.services.app_setup import AppSetupService
+from context_aware_translation.model_defaults import DEFAULT_OPENAI_TEXT_MODEL
 from context_aware_translation.ui.constants import LANGUAGES, display_target_language_name
 from context_aware_translation.ui.features.workflow_profile_editor import workflow_step_label_from_text
 from context_aware_translation.ui.json_utils import parse_json_object_text
@@ -59,7 +60,7 @@ from context_aware_translation.ui.widgets.table_support import (
 
 _PROVIDER_DEFAULTS: dict[ProviderKind, tuple[str, str]] = {
     ProviderKind.GEMINI: ("https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-3.1-pro"),
-    ProviderKind.OPENAI: ("https://api.openai.com/v1", "gpt-5.6-luna"),
+    ProviderKind.OPENAI: ("https://api.openai.com/v1", DEFAULT_OPENAI_TEXT_MODEL),
     ProviderKind.DEEPSEEK: ("https://api.deepseek.com", "deepseek-v4-pro"),
     ProviderKind.OPENAI_COMPATIBLE: ("", ""),
 }
@@ -79,7 +80,6 @@ _CAPABILITY_LABELS: dict[CapabilityCode, str] = {
 }
 
 _DEFAULT_SETUP_WIZARD_TARGET_LANGUAGE = LANGUAGES[0][0] if LANGUAGES else "English"
-
 
 _NEW_PROFILE_ROUTE_SPECS: tuple[tuple[WorkflowStepId, str], ...] = (
     (WorkflowStepId.EXTRACTOR, "Extractor"),

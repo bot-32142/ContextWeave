@@ -44,34 +44,30 @@ def test_extract_token_usage_deepseek_cache_fields() -> None:
     }
 
 
-def test_extract_token_usage_cache_read_and_creation_fields() -> None:
+def test_extract_token_usage_input_details_included_in_input_total() -> None:
     response = SimpleNamespace(
-        usage=SimpleNamespace(
-            input_tokens=100,
-            output_tokens=40,
-            cache_creation_input_tokens=30,
-            cache_read_input_tokens=50,
-        )
+        usage={
+            "input_tokens": 100,
+            "output_tokens": 40,
+            "input_tokens_details": {"cached_tokens": 50},
+        }
     )
 
     assert _extract_token_usage(response) == {
         "cached_input_tokens": 50,
-        "uncached_input_tokens": 130,
+        "uncached_input_tokens": 50,
         "output_tokens": 40,
-        "total_tokens": 220,
+        "total_tokens": 140,
     }
 
 
-def test_extract_token_usage_qwen_cache_creation_nested_fields() -> None:
+def test_extract_token_usage_qwen_cached_prompt() -> None:
     response = SimpleNamespace(
         usage=SimpleNamespace(
             prompt_tokens=3019,
             completion_tokens=104,
             total_tokens=3123,
-            prompt_tokens_details=SimpleNamespace(
-                cached_tokens=2048,
-                cache_creation=SimpleNamespace(cache_creation_input_tokens=64),
-            ),
+            prompt_tokens_details=SimpleNamespace(cached_tokens=2048),
         )
     )
 

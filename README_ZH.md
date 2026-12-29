@@ -52,7 +52,7 @@
 
 ### 2. 选择服务商并填入 API key
 
-向导会先收集需要的连接。对大多数用户来说，推荐从 OpenAI 的 [`GPT-5.6 Luna`](https://developers.openai.com/api/docs/models/gpt-5.6-luna) 开始：一个高性价比模型就能覆盖所有文本生成和图像理解步骤。
+设置向导支持 OpenAI、Gemini 和 DeepSeek。要使用推荐的 OpenAI 配置，只勾选 **OpenAI** 即可。向导会用 [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) 处理文本和识别图片内容，用 [GPT-Image-2.6 Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst) 把译文填回原图。如需自定义兼容 OpenAI API 的端点，请在 `连接` 中配置。
 
 ![设置向导服务商选择](https://raw.githubusercontent.com/bot-32142/ContextWeave/master/docs/screenshots/CN/latest_setup_wizard_provider_selection.png)
 
@@ -90,7 +90,7 @@
 
 这个示例 EPUB 是直接从 Project Gutenberg 上的法语《基督山伯爵》第一卷 EPUB [17989](https://www.gutenberg.org/ebooks/17989) 用 `翻译并导出` 一键生成的。模型为 `DeepSeek`。
 
-如果换成 `Gemini` 或 `GPT`，质量通常会明显更好。重视成本时，建议从 `GPT-5.6 Luna` 开始。
+翻译新书时，建议先用 GPT-6 Luna 试译一章，确认文风和术语符合预期，再翻译全书。
 
 - [基督山伯爵.epub](https://github.com/bot-32142/ContextWeave/raw/master/demo/%E5%9F%BA%E7%9D%A3%E5%B1%B1%E4%BC%AF%E7%88%B5.epub) - 简体中文版，每本成本不到 `18 元人民币`。
 
@@ -118,8 +118,9 @@ CLI 会依次从 `--config`、`CONTEXTWEAVE_CONFIG`、向上查找最近的 `con
 
 ## 使用前需要知道
 
-- 推荐的 OpenAI 配置档案会让所有文本生成和图像理解步骤都使用 `GPT-5.6 Luna`。同时也支持 `DeepSeek` + `Gemini`，但不建议使用低于 `DeepSeek` 水平的模型。
-- 图片编辑成本很高，而且仍然容易出现幻觉。推荐的 OpenAI 配置档案会让图像回填改用专门的 [`GPT Image 2`](https://developers.openai.com/api/docs/models/gpt-image-2)，而不是 Luna。
+- OpenAI 配置使用 GPT-6 Luna（`gpt-6-luna`）完成翻译、润色、术语处理和 OCR 等步骤。也可以搭配使用 DeepSeek 和 Gemini。
+- 图像回填默认使用 GPT-Image-2.6 Sunburst（`gpt-image-2.6-sunburst`）。如果想快速预览，可以试试 [GPT-Image-2.6 Flare](https://developers.openai.com/api/docs/models/gpt-image-2.6-flare)（`gpt-image-2.6-flare`）。建议先试几页，确认费用、文字和排版。
+- 翻译和润色步骤可以分别配置响应格式。OpenAI 推荐配置使用严格的 JSON Schema，DeepSeek 和 Gemini 使用 JSON 对象模式。在步骤的高级自定义参数中删除 `response_format` 即可省略该参数。
 - OCR 不会保留 PDF 和扫描书的原始排版，而是根据识别出的内容重建输出。漫画是例外。
 - 如果你希望术语和上下文持续累积，请按阅读顺序导入。
 - 由于跨格式测试成本较高，目前样本仍然有限。欢迎报告 bug。
@@ -137,4 +138,6 @@ CLI 会依次从 `--config`、`CONTEXTWEAVE_CONFIG`、向上查找最近的 `con
 
 ## 许可证
 
-ContextWeave 使用 [MIT + NO CLAUDE（MITNC-1.0）许可证](LICENSE)。该许可证排除 Anthropic 及其关联方，并要求衍生作品保留这一限制。此前发布的版本仍按其原有的 GPL-3.0-only 许可证提供。第三方组件适用各自的许可证。
+ContextWeave 采用 [MIT + No Capture（MITNC-1.1）许可证](LICENSE)公开源代码。许可证第 2 条根据 AI 模型的训练方式和访问限制界定了哪些主体不在授权范围内。
+
+此前按 GPL-3.0-only 发布的版本仍适用该许可证。第三方组件适用各自的许可证。

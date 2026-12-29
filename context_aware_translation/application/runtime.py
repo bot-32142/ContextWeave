@@ -61,6 +61,7 @@ from context_aware_translation.llm.response_formats import (
     json_object_response_format,
     translation_json_schema_response_format,
 )
+from context_aware_translation.model_defaults import DEFAULT_OPENAI_IMAGE_MODEL, DEFAULT_OPENAI_TEXT_MODEL
 from context_aware_translation.storage.library.book_manager import BookManager
 from context_aware_translation.storage.models.book import Book
 from context_aware_translation.storage.models.config_profile import ConfigProfile
@@ -255,15 +256,15 @@ _WIZARD_MODEL_CATALOG: dict[ProviderKind, tuple[WizardModelTemplate, ...]] = {
     ProviderKind.OPENAI: (
         WizardModelTemplate(
             ProviderKind.OPENAI,
-            "GPT-5.6 Luna",
-            "gpt-5.6-luna",
+            "GPT-6 Luna",
+            DEFAULT_OPENAI_TEXT_MODEL,
             "https://api.openai.com/v1",
             timeout=300,
         ),
         WizardModelTemplate(
             ProviderKind.OPENAI,
-            "GPT Image 2",
-            "gpt-image-2",
+            "GPT-Image-2.6 Sunburst",
+            DEFAULT_OPENAI_IMAGE_MODEL,
             "https://api.openai.com/v1",
             timeout=300,
             concurrency=2,
@@ -292,29 +293,29 @@ _STEP_RECOMMENDATION_ORDER: dict[WorkflowStepId, tuple[StepModelPreference, ...]
     WorkflowStepId.EXTRACTOR: (
         StepModelPreference(ProviderKind.DEEPSEEK, "deepseek-v4-flash"),
         StepModelPreference(ProviderKind.GEMINI, "gemini-2.5-flash-lite"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     ),
     WorkflowStepId.SUMMARIZER: (
         StepModelPreference(ProviderKind.DEEPSEEK, "deepseek-v4-flash"),
         StepModelPreference(ProviderKind.GEMINI, "gemini-2.5-flash-lite"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     ),
     WorkflowStepId.REVIEWER: (
         StepModelPreference(ProviderKind.DEEPSEEK, "deepseek-v4-pro"),
         StepModelPreference(ProviderKind.GEMINI, "gemini-2.5-pro"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     ),
     WorkflowStepId.OCR: (
         StepModelPreference(ProviderKind.GEMINI, "gemini-3.1-flash"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     ),
     WorkflowStepId.IMAGE_REEMBEDDING: (
         StepModelPreference(ProviderKind.GEMINI, "gemini-3-pro-image-preview"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-image-2"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_IMAGE_MODEL),
     ),
     WorkflowStepId.MANGA_TRANSLATOR: (
         StepModelPreference(ProviderKind.GEMINI, "gemini-2.5-pro"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     ),
 }
 
@@ -324,7 +325,7 @@ def _glossary_translator_recommendations(recommendation_mode: SetupWizardMode) -
     return (
         StepModelPreference(ProviderKind.DEEPSEEK, deepseek_model),
         StepModelPreference(ProviderKind.GEMINI, "gemini-2.5-flash"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     )
 
 
@@ -333,7 +334,7 @@ def _translator_recommendations(recommendation_mode: SetupWizardMode) -> tuple[S
     return (
         StepModelPreference(ProviderKind.DEEPSEEK, deepseek_model),
         StepModelPreference(ProviderKind.GEMINI, "gemini-3.1-pro"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     )
 
 
@@ -342,7 +343,7 @@ def _polish_recommendations(recommendation_mode: SetupWizardMode) -> tuple[StepM
     return (
         StepModelPreference(ProviderKind.DEEPSEEK, deepseek_model),
         StepModelPreference(ProviderKind.GEMINI, "gemini-3.1-pro"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     )
 
 
@@ -350,11 +351,11 @@ def _manga_translator_recommendations(recommendation_mode: SetupWizardMode) -> t
     if recommendation_mode is SetupWizardMode.QUALITY:
         return (
             StepModelPreference(ProviderKind.GEMINI, "gemini-3.1-pro"),
-            StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+            StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
         )
     return (
         StepModelPreference(ProviderKind.GEMINI, "gemini-2.5-pro"),
-        StepModelPreference(ProviderKind.OPENAI, "gpt-5.6-luna"),
+        StepModelPreference(ProviderKind.OPENAI, DEFAULT_OPENAI_TEXT_MODEL),
     )
 
 

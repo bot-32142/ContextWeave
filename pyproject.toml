@@ -10,7 +10,7 @@ name = "contextweave"
 version = "0.3.1"
 description = "ContextWeave: context-aware document translation with glossary management"
 readme = "README.md"
-license = "LicenseRef-MITNC-1.0"
+license = "LicenseRef-MITNC-1.1"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = []
